@@ -90,15 +90,29 @@ jobs:
           name: update
           path: ${{ runner.temp }}/update
 
-      - name: Apply the updated flake.lock
-        run: cp "$RUNNER_TEMP/update/flake.lock" components/nix/flake.lock
-
-      # Does nothing when flake.lock did not change.
-      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
-        with:
-          branch: nix-flake-update
-          delete-branch: true
-          commit-message: "nix: update flake.lock"
-          title: "nix: update flake.lock"
-          body-path: ${{ runner.temp }}/update/body.md
-          add-paths: components/nix/flake.lock
+      # Force-pushes the update to the nix-flake-update branch, so an open
+      # pull request from an earlier week is replaced by this week's update
+      # instead of piling up. Does nothing when flake.lock did not change.
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: nix-flake-update
+          TITLE: "nix: update flake.lock"
+        run: |
+          cp "$RUNNER_TEMP/update/flake.lock" components/nix/flake.lock
+          if git diff --quiet -- components/nix/flake.lock; then
+            echo "flake.lock is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -m "$TITLE" -- components/nix/flake.lock
+          git push --force origin "$BRANCH"
+          body="$RUNNER_TEMP/update/body.md"
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --body-file "$body"
+          else
+            gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --title "$TITLE" --body-file "$body"
+          fi
