@@ -5,9 +5,8 @@ Home Manager configuration that installs Hyprland with Nix on the work machine.
 
 `components/hypr` is written in Hyprland's Lua config format and is developed on
 Arch, which ships a recent Hyprland. The Hyprland packaged by the work machine's
-distribution is too old to read the Lua config. This component installs the same
-Hyprland version as Arch on the work machine, so `components/hypr` runs there
-unchanged.
+distribution is too old to read the Lua config. This component installs a
+Hyprland from nixpkgs that reads it, so `components/hypr` runs there unchanged.
 
 Only the `work` profile uses this component. Machines without Nix are not
 affected.
@@ -52,19 +51,27 @@ machine. nixpkgs builds are served from `cache.nixos.org` and keep Hyprland,
 its portal backend and Mesa on one nixpkgs revision.
 
 The cost is that the Hyprland version follows nixpkgs, which can lag behind
-Arch or skip a release. The version assertion in `home.nix` (next section)
-detects that.
+Arch or skip a release (next section).
 
-### `hyprlandVersion` must equal the version on Arch
+### Only a minimum Hyprland version is enforced
 
-Arch is where `components/hypr` is written and tested, so the Hyprland version
-on Arch is the reference. `home.nix` records it in `hyprlandVersion` and
-asserts that nixpkgs provides exactly that version. If `nix flake update`
-brings a different version, evaluation fails before anything on the machine
-changes.
+`home.nix` asserts that nixpkgs provides at least `minHyprlandVersion`, the
+first release that reads the Lua config (0.55). It does not require the same
+version as Arch, where `components/hypr` is written and tested.
 
-nixpkgs tracks `nixos-unstable` because Arch ships new Hyprland releases within
-days; stable NixOS branches stay on older releases.
+Requiring the exact Arch version kept the two machines identical, but blocked
+every `flake.lock` update, including unrelated ones such as Mesa, until
+nixpkgs caught up with Arch, and every Hyprland upgrade on Arch needed a manual
+sync. The accepted cost is that the work machine can run a Hyprland version
+the config was not tested with. Hyprland minor releases sometimes change how
+the config is read (0.57 rejected `name:` followed by a number), so a config
+written for Arch can break on the work machine until nixpkgs catches up, or
+the other way round. Such breakage is fixed in `components/hypr` when it is
+noticed. Raise `minHyprlandVersion` when the config starts to depend on a newer
+release.
+
+nixpkgs tracks `nixos-unstable` because it receives new Hyprland releases
+sooner than stable NixOS branches, which keeps the gap to Arch short.
 
 ### GPU: `targets.genericLinux` instead of nixGL
 
@@ -159,16 +166,23 @@ The existing awesome session remains available if any of these fail.
 Updating Hyprland
 -----------------
 
-When pacman upgrades Hyprland on Arch:
+1. Every Monday, Dependabot (`.github/dependabot.yml`) opens a pull request
+   that updates all inputs in `flake.lock`. The `nix eval` check
+   (`.github/workflows/nix-eval.yml`) evaluates the work profile; its job
+   summary shows the Hyprland version before and after, and on Arch. Merge
+   the pull request when the check passes. A failure, such as nixpkgs
+   providing a Hyprland older than `minHyprlandVersion`, means the update
+   waits.
 
-1. Set `hyprlandVersion` in `home.nix` to the new version.
-2. Run `nix flake update` in this directory. If the assertion fails, nixpkgs
-   does not have the version yet; revert `flake.lock` and try again later.
-3. Commit `home.nix` and `flake.lock`, then run `home-manager switch` on the
-   work machine.
+   To update by hand, run `nix flake update` in this directory and commit
+   `flake.lock`. If the assertion fails, revert `flake.lock`.
+2. Run `home-manager switch` on the work machine.
+3. If `switch` reports that GPU drivers require an update, run the printed sudo
+   command again.
 4. Log out and back in. The running Hyprland keeps using the old binary while
    `hyprctl` is already the new one, and a `hyprctl` that does not match the
    running Hyprland can fail, breaking the key bindings and waybar scripts
    that call it.
-5. If `switch` reports that GPU drivers require an update, run the printed sudo
-   command again.
+5. If the new Hyprland version differs from the one on Arch, check that the key
+   bindings and waybar work, and fix `components/hypr` if the config is read
+   differently.

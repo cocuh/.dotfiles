@@ -1,8 +1,8 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 let
-  # Must equal the hyprland version pacman installs on Arch, where
-  # components/hypr is written and tested.
-  hyprlandVersion = "0.56.2";
+  # The oldest Hyprland that reads the Lua config in components/hypr.
+  # Hyprland 0.55 introduced the Lua config format.
+  minHyprlandVersion = "0.55";
 
   # The username differs between machines and is not kept in this repository,
   # so it is read from the environment. This is why switch needs --impure.
@@ -12,13 +12,11 @@ in
 {
   assertions = [
     {
-      assertion = pkgs.hyprland.version == hyprlandVersion;
+      assertion = lib.versionAtLeast pkgs.hyprland.version minHyprlandVersion;
       message = ''
-        nixpkgs provides hyprland ${pkgs.hyprland.version}, but home.nix expects
-        ${hyprlandVersion}.
-        - If Arch has ${pkgs.hyprland.version}, set hyprlandVersion to it.
-        - Otherwise nixpkgs is behind or ahead of Arch: revert flake.lock and
-          run nix flake update again later.
+        nixpkgs provides hyprland ${pkgs.hyprland.version}, which cannot read the
+        Lua config in components/hypr (needs ${minHyprlandVersion} or later).
+        Revert flake.lock.
       '';
     }
     {
