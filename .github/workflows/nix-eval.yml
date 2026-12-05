@@ -1,0 +1,59 @@
+# Evaluates the Home Manager configuration in components/nix on pull requests
+# that change it, including the weekly flake.lock updates from Dependabot.
+# A nixpkgs that fails the minimum Hyprland version assertion or breaks a
+# Home Manager option fails this check. The job summary lists the Hyprland
+# version before and after the change and the version on Arch.
+#
+# Actions are pinned to commit SHAs because tags can be moved; Dependabot
+# updates them. The token is read-only: install-nix-action writes it to
+# /etc/nix/nix.conf, and the job evaluates code fetched from nixpkgs and
+# Home Manager.
+name: nix eval
+
+on:
+  pull_request:
+    paths:
+      - components/nix/**
+      - .github/workflows/nix-eval.yml
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: components/nix
+    steps:
+      # The merge commit and its first parent, the base branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      # home.nix reads USER and HOME, which the runner sets.
+      - name: Evaluate the work profile
+        run: nix eval --impure --raw .#homeConfigurations.work.activationPackage.drvPath
+
+      - name: Summarize the Hyprland version
+        run: |
+          base="$RUNNER_TEMP/base"
+          mkdir -p "$base"
+          git show HEAD^1:components/nix/flake.nix > "$base/flake.nix"
+          git show HEAD^1:components/nix/flake.lock > "$base/flake.lock"
+          before=$(nix eval --raw --inputs-from "path:$base" nixpkgs#hyprland.version)
+          after=$(nix eval --raw --inputs-from . nixpkgs#hyprland.version)
+          # Arch is where components/hypr is tested. A failed lookup only
+          # leaves the version out of the summary.
+          arch=$(curl -fsSL https://archlinux.org/packages/extra/x86_64/hyprland/json/ | jq -r .pkgver) || true
+          arch=${arch:-unknown}
+          {
+            echo "| Hyprland | version |"
+            echo "|---|---|"
+            echo "| base branch | $before |"
+            echo "| this pull request | $after |"
+            echo "| Arch | $arch |"
+          } >> "$GITHUB_STEP_SUMMARY"

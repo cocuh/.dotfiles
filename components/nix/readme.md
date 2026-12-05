@@ -166,10 +166,17 @@ The existing awesome session remains available if any of these fail.
 Updating Hyprland
 -----------------
 
-1. Run `nix flake update` in this directory. If the assertion fails, the new
-   nixpkgs has a Hyprland older than `minHyprlandVersion`; revert
-   `flake.lock`.
-2. Commit `flake.lock`, then run `home-manager switch` on the work machine.
+1. Every Monday, Dependabot (`.github/dependabot.yml`) opens a pull request
+   that updates all inputs in `flake.lock`. The `nix eval` check
+   (`.github/workflows/nix-eval.yml`) evaluates the work profile; its job
+   summary shows the Hyprland version before and after, and on Arch. Merge
+   the pull request when the check passes. A failure, such as nixpkgs
+   providing a Hyprland older than `minHyprlandVersion`, means the update
+   waits.
+
+   To update by hand, run `nix flake update` in this directory and commit
+   `flake.lock`. If the assertion fails, revert `flake.lock`.
+2. Run `home-manager switch` on the work machine.
 3. If `switch` reports that GPU drivers require an update, run the printed sudo
    command again.
 4. Log out and back in. The running Hyprland keeps using the old binary while

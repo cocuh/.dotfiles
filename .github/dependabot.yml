@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # components/nix/flake.lock. All inputs go into one pull request because
+  # home-manager follows nixpkgs, and updating only one of them can break
+  # evaluation. The nix-eval workflow checks the pull request.
+  - package-ecosystem: nix
+    directory: /components/nix
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      flake-inputs:
+        patterns: ["*"]
+    commit-message:
+      prefix: "nix"
+
+  # Actions in .github/workflows, pinned to commit SHAs with a version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
