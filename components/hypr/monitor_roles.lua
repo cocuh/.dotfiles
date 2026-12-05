@@ -10,6 +10,13 @@ local function sub_workspace(i)
 	return i == 1 and SUB_WORKSPACE or SUB_WORKSPACE .. i
 end
 
+-- Hyprland 0.57 rejects "name:" followed by a number, so the numbered
+-- workspaces are selected by their ID.
+local function selector(name)
+	name = tostring(name)
+	return name:match("^%d+$") and name or "name:" .. name
+end
+
 local function sub_index(name)
 	if name == SUB_WORKSPACE then
 		return 1
@@ -60,7 +67,7 @@ function monitor_roles.set_main_to_focused()
 
 	for _, ws in ipairs(hl.get_workspaces()) do
 		if not ws.special and not sub_index(ws.name) and ws.monitor and ws.monitor.name ~= current.main then
-			hl.dispatch(hl.dsp.workspace.move({ workspace = "name:" .. ws.name, monitor = current.main }))
+			hl.dispatch(hl.dsp.workspace.move({ workspace = selector(ws.name), monitor = current.main }))
 		end
 	end
 
@@ -114,15 +121,15 @@ function monitor_roles.focus_workspace(name)
 	if main then
 		hl.dispatch(hl.dsp.focus({ monitor = main }))
 	end
-	hl.dispatch(hl.dsp.focus({ workspace = "name:" .. name }))
+	hl.dispatch(hl.dsp.focus({ workspace = selector(name) }))
 end
 
 function monitor_roles.move_window_to_workspace(name)
-	hl.dispatch(hl.dsp.window.move({ workspace = "name:" .. name, follow = false }))
+	hl.dispatch(hl.dsp.window.move({ workspace = selector(name), follow = false }))
 	local main = connected(current.main)
-	local ws = hl.get_workspace("name:" .. name)
+	local ws = hl.get_workspace(selector(name))
 	if main and ws and ws.monitor and ws.monitor.name ~= main then
-		hl.dispatch(hl.dsp.workspace.move({ workspace = "name:" .. name, monitor = main }))
+		hl.dispatch(hl.dsp.workspace.move({ workspace = selector(name), monitor = main }))
 	end
 end
 
