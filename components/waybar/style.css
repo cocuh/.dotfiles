@@ -49,7 +49,7 @@
   color: #f7768e;
 }
 
-#mode, #battery, #system, #network, #pulseaudio, #idle_inhibitor, #backlight, #custom-storage, #custom-updates, #clock, #language, #window, #tray, #mpris {
+#mode, #battery, #system, #network, #pulseaudio, #custom-idle-inhibit, #backlight, #custom-storage, #custom-updates, #clock, #language, #window, #tray, #mpris {
   padding: 0 8px;
   min-width: 20px;
 }

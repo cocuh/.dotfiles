@@ -17,7 +17,7 @@
         "pulseaudio",
         "tray",
         "battery",
-        "idle_inhibitor",
+        "custom/idle-inhibit",
         "clock",
     ],
     // monitor_roles keeps every workspace except sub* on main, so each bar lists
@@ -132,14 +132,15 @@
         "on-click-middle": "pavucontrol",
         "smooth-scrolling-threshold": 5
     },
-    "idle_inhibitor": {
-        "format": "{icon}",
-        "format-icons": {
-            "activated": "󰅶",
-            "deactivated": "󰾪"
-        },
-        "tooltip-format-activated": "Idle inhibition ON",
-        "tooltip-format-deactivated": "Idle inhibition OFF"
+    // Replaces the built-in idle_inhibitor so the inhibition ends on its own.
+    // Click toggles (on for 30 min), right-click picks a duration in rofi.
+    "custom/idle-inhibit": {
+        "exec": "~/.config/waybar/scripts/idle-inhibit.sh status",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/idle-inhibit.sh toggle",
+        "on-click-right": "~/.config/waybar/scripts/idle-inhibit.sh menu"
     },
     "custom/scratchpad": {
         "exec": "~/.config/waybar/scripts/scratchpad-indicator.sh",
