@@ -4,8 +4,10 @@ This repository is **public**. Anything pushed here — commits, branch names,
 PR titles and bodies, review comments — is published immediately and may be
 cached or indexed even after deletion.
 
-## Pull requests and pushes
+## Commits, pull requests, and pushes
 
+- Committing locally needs no approval. After making a requested change,
+  commit it on a topic branch (not on `master`) without asking first.
 - Do not run `git push`, `gh pr create`, or any other command that publishes
   to GitHub until the owner has approved it in the conversation.
 - Before creating a PR, show the owner the branch name, PR title, and PR body
