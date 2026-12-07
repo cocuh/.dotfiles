@@ -16,11 +16,14 @@ Adding an entry:
   - Local Lua functions in hyprland.lua cannot be reached from hyprctl;
     call module functions with hypr_eval('require("module").fn()') instead.
   - When changing a binding in hyprland.lua, update its keys here.
+  - Entries that only apply to some machines are added in a conditional block
+    below SECTIONS.
 
 Only SECTIONS needs editing for new entries; the code below it renders them.
 """
 
 import html
+import os
 import shlex
 import subprocess
 import sys
@@ -120,6 +123,13 @@ SECTIONS: list[Section] = [
         ),
     ]),
 ]
+
+# Machines set up with components/nix (the work profile) apply it with Home Manager.
+if os.path.exists(os.path.expanduser("~/.config/home-manager/flake.nix")):
+    SECTIONS[0].entries.insert(1, Entry(
+        "Home Manager switch",
+        command="kitty --hold home-manager switch --impure --flake ~/.config/home-manager#work",
+    ))
 
 
 def render(section: Section, entry: Entry) -> str:
