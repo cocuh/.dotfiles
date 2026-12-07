@@ -251,6 +251,7 @@ hl.bind("SUPER + grave", roles.focus_sub)
 hl.bind("SUPER + SHIFT + grave", roles.move_window_to_sub)
 
 -- Scratchpads
+local scratchpads = {}
 local register_key_scratchpad = function(name, key)
 	hl.bind("SUPER + " .. key, hl.dsp.workspace.toggle_special(name))
 	hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = "special:" .. name, follow = false }))
@@ -259,9 +260,17 @@ local register_key_scratchpad = function(name, key)
 		gaps_out = 40,
 		gaps_in = 8,
 		border_size = 2,
-		on_created_empty = "~/.config/hypr/scripts/scratchpad-placeholder.sh "..name,
 	})
+	scratchpads["special:" .. name] = tostring(name)
 end
+
+-- Show a placeholder when a scratchpad is opened with no windows in it.
+hl.on("workspace.created", function(ws)
+	local name = scratchpads[ws.name]
+	if name and ws.is_empty then
+		hl.exec_cmd("~/.config/hypr/scripts/scratchpad-placeholder.sh " .. name, { workspace = ws.name })
+	end
+end)
 
 register_key_scratchpad(0, "0")
 register_key_scratchpad("-", "Minus")
