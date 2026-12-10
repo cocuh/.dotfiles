@@ -31,8 +31,10 @@ read_state() {
   echo "$pid $end"
 }
 
+# The Nix waybar runs as .waybar-wrapped behind its wrapper script, so match
+# both names; otherwise the bar only notices on the next interval.
 refresh() {
-  pkill -RTMIN+"$SIGNAL" -x waybar 2>/dev/null || true
+  pkill -RTMIN+"$SIGNAL" -x 'waybar|\.waybar-wrapped' 2>/dev/null || true
 }
 
 stop() {

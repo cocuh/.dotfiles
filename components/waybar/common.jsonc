@@ -139,6 +139,9 @@
         "return-type": "json",
         "interval": 10,
         "signal": 9,
+        // The script signals the bar once the state has changed; a status run
+        // started by the click itself races the toggle and can show the old state.
+        "exec-on-event": false,
         "on-click": "~/.config/waybar/scripts/idle-inhibit.sh toggle",
         "on-click-right": "~/.config/waybar/scripts/idle-inhibit.sh menu"
     },
