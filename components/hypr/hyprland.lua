@@ -169,7 +169,6 @@ hl.config({})
 
 hl.config({
 	cursor = {
-		-- Render the cursor in software; the hardware cursor plane leaves it invisible.
 		no_hardware_cursors = true,
 	},
 })
