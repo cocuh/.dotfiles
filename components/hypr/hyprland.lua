@@ -163,6 +163,16 @@ hl.config({
 
 hl.config({})
 
+----------------
+---- CURSOR ----
+----------------
+
+hl.config({
+	cursor = {
+		no_hardware_cursors = true,
+	},
+})
+
 ---------------
 ---- INPUT ----
 ---------------
