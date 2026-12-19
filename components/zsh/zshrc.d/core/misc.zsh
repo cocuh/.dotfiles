@@ -16,4 +16,7 @@ bindkey '^[Oc' forward-word
 bindkey '^[Od' backward-word
 bindkey '^[[5C' forward-word
 bindkey '^[[5D' backward-word
+# alt-right / alt-left
+bindkey '^[[1;3C' forward-word
+bindkey '^[[1;3D' backward-word
 bindkey '^Z^Z' up
