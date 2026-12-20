@@ -322,6 +322,11 @@ hl.window_rule({
 	match = { fullscreen = true },
 	opacity = "1.0 override 1.0 override",
 })
+hl.window_rule({
+	name = "opaque-client-fullscreen",
+	match = { fullscreen_state_client = 2 },
+	opacity = "1.0 override 1.0 override",
+})
 -- A lone window on a sub workspace stays opaque while focus is on another monitor.
 hl.window_rule({
 	name = "opaque-sub-single",
@@ -399,6 +404,13 @@ hl.window_rule({
 	match = { class = ".*" },
 
 	suppress_event = "maximize",
+})
+
+hl.window_rule({
+	name = "borderless-fullscreen",
+	match = { class = ".*" },
+
+	sync_fullscreen = false,
 })
 
 hl.window_rule({
