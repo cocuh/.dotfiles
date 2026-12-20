@@ -29,3 +29,8 @@ comments, or committed files:
 
 Describe changes in terms of what the config does, not where or for whom it
 is used. When unsure whether something is sensitive, leave it out and ask.
+
+## Comments in config files
+
+Comment only on what the code cannot show, such as why a choice was made.
+Do not restate the code or explain usage.
