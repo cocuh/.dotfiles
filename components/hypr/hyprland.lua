@@ -199,7 +199,7 @@ hl.config({
 
 hl.device({
 	name = "expert-mouse-pro-tb900-eq-wired-expert-mouse-pro-tb900-eq-wired",
-	sensitivity = -0.75,
+	sensitivity = -0.8,
 })
 
 hl.gesture({
