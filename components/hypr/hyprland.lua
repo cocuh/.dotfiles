@@ -322,6 +322,12 @@ hl.window_rule({
 	match = { fullscreen = true },
 	opacity = "1.0 override 1.0 override",
 })
+-- A lone window on a sub workspace stays opaque while focus is on another monitor.
+hl.window_rule({
+	name = "opaque-sub-single",
+	match = { workspace = "n[s:sub]w[v1]" },
+	opacity = "1.0 override 1.0 override",
+})
 hl.bind("SUPER + M", hl.dsp.window.fullscreen({
     mode = "maximized",
     action = "toggle",
