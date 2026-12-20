@@ -52,6 +52,8 @@ def hypr_eval(code: str) -> str:
     return f"hyprctl eval {shlex.quote(code)}"
 
 
+TRACKBALL = "expert-mouse-pro-tb900-eq-wired-expert-mouse-pro-tb900-eq-wired"
+
 SECTIONS: list[Section] = [
     Section("Hyprland", "preferences-system", [
         Entry("Reload config", command="hyprctl reload"),
@@ -117,6 +119,14 @@ SECTIONS: list[Section] = [
     Section("Mouse", "input-mouse", [
         Entry("Move window", "Super+Left drag"),
         Entry("Resize window", "Super+Right drag"),
+        Entry(
+            "Trackball sensitivity: set (-1.0 to 1.0, until reload)",
+            command=(
+                "v=\"$(rofi -dmenu -l 0 -p 'sensitivity (-1.0 to 1.0)' </dev/null)\""
+                " && [[ $v =~ ^-?[0-9]*\\.?[0-9]+$ ]]"
+                f" && hyprctl eval 'hl.device({{ name = \"{TRACKBALL}\", sensitivity = '\"$v\"' }})'"
+            ),
+        ),
     ]),
     Section("Session", "system-log-out", [
         Entry(
